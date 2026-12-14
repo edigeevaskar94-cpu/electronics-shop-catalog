@@ -3,5 +3,5 @@ export function logRequest(req, res) {
   res.on('finish', () => {
     const line = `[${new Date().toISOString()}] ${req.method} ${req.url} ${res.statusCode} ${Date.now() - start}ms`;
     console.log(line);
-  });
+   });
 }

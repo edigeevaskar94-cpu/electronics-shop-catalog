@@ -101,7 +101,7 @@ async function createProduct(req, res) {
   sendJson(res, 201, product);
 }
 
-/* ---------- main router ---------- */
+/* ---------- main router ---------- */ 
 
 export async function handleRequest(req, res) {
   try {
