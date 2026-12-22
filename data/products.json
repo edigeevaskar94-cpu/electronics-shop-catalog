@@ -1,20 +1,5 @@
 [
   {
-    "id": "a1f3c2e4-1b11-4c01-9a01-000000000001",
-    "name": "Galaxy S24 Ultra",
-    "brand": "Samsung",
-    "category": "Smartphones",
-    "price": 1199.99,
-    "inStock": true,
-    "releaseDate": "2024-01-31",
-    "specs": [
-      "6.8\" AMOLED",
-      "12 GB RAM",
-      "256 GB",
-      "200 MP camera"
-    ]
-  },
-  {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000002",
     "name": "iPhone 15 Pro",
     "brand": "Apple",
@@ -75,17 +60,17 @@
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000006",
-    "name": "AirPods Pro 2",
-    "brand": "Apple",
-    "category": "Headphones",
-    "price": 249,
-    "inStock": true,
-    "releaseDate": "2022-09-23",
     "specs": [
       "Active noise cancelling",
       "USB-C case",
       "H2 chip"
-    ]
+    ],
+    "name": "AirPods Pro 2",
+    "brand": "Appoool",
+    "category": "Headphones",
+    "price": 249,
+    "inStock": true,
+    "releaseDate": "2022-09-23"
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000007",
@@ -207,34 +192,6 @@
     ]
   },
   {
-    "id": "a1f3c2e4-1b11-4c01-9a01-000000000015",
-    "name": "QuietComfort Ultra",
-    "brand": "Bose",
-    "category": "Headphones",
-    "price": 429,
-    "inStock": true,
-    "releaseDate": "2023-10-05",
-    "specs": [
-      "Active noise cancelling",
-      "24 h battery",
-      "Spatial audio"
-    ]
-  },
-  {
-    "id": "a1f3c2e4-1b11-4c01-9a01-000000000016",
-    "name": "Galaxy Buds3 Pro",
-    "brand": "Samsung",
-    "category": "Headphones",
-    "price": 249.99,
-    "inStock": true,
-    "releaseDate": "2024-07-24",
-    "specs": [
-      "Active noise cancelling",
-      "Bluetooth 5.4",
-      "6 h battery"
-    ]
-  },
-  {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000017",
     "name": "Pad 6",
     "brand": "Xiaomi",
@@ -302,14 +259,145 @@
     "releaseDate": "2024-02-02",
     "specs": []
   },
- { "id": "b2e4d6f8-0000-4000-8000-000000000101", "name": "ZipTab Mini 7", "brand": "Nuvexa", "category": "Tablets", "price": 129.5, "inStock": true, "releaseDate": "2023-04-10", "specs": ["7\" IPS", "4 GB RAM", "64 GB"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000102", "name": "BoltBook Go 14", "brand": "Kelvora", "category": "Laptops", "price": 549, "inStock": true, "releaseDate": "2023-09-18", "specs": ["14\" FHD", "8 GB RAM", "256 GB SSD"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000103", "name": "Orbit X5", "brand": "Zentrio", "category": "Smartphones", "price": 299.99, "inStock": true, "releaseDate": "2024-02-05", "specs": ["6.5\" AMOLED", "6 GB RAM", "128 GB"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000104", "name": "EchoBeat Lite", "brand": "Sonivo", "category": "Headphones", "price": 39.9, "inStock": true, "releaseDate": "2022-11-20", "specs": ["Bluetooth 5.1", "20 h battery"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000105", "name": "ViewPro 24Q", "brand": "Pixelon", "category": "Monitors", "price": 189, "inStock": false, "releaseDate": "2021-08-30", "specs": ["24\" QHD", "75 Hz", "IPS"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000106", "name": "ClickPad Slim", "brand": "Tarkon", "category": "Accessories", "price": 24.5, "inStock": true, "releaseDate": "2023-01-12", "specs": ["Wireless", "Rechargeable", "Silent keys"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000107", "name": "Nova S2", "brand": "Lumeria", "category": "Smartphones", "price": 449, "inStock": false, "releaseDate": "2024-06-14", "specs": ["6.7\" OLED", "8 GB RAM", "256 GB", "64 MP camera"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000108", "name": "PowerCore 20K", "brand": "Voltrix", "category": "Accessories", "price": 34.99, "inStock": true, "releaseDate": "2022-07-07", "specs": ["20000 mAh", "USB-C PD 30W", "2 ports"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000109", "name": "StudioBuds Z", "brand": "Auralis", "category": "Headphones", "price": 89, "inStock": true, "releaseDate": "2024-03-22", "specs": ["Active noise cancelling", "28 h battery", "Bluetooth 5.3"] },
-{ "id": "b2e4d6f8-0000-4000-8000-000000000110", "name": "SlateTab 10 Pro", "brand": "Brevon", "category": "Tablets", "price": 259, "inStock": true, "releaseDate": "2023-12-01", "specs": ["10.4\" 2K", "6 GB RAM", "128 GB", "Stylus support"] }  
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000101",
+    "name": "ZipTab Mini 7",
+    "brand": "Nuvexa",
+    "category": "Tablets",
+    "price": 129.5,
+    "inStock": true,
+    "releaseDate": "2023-04-10",
+    "specs": [
+      "7\" IPS",
+      "4 GB RAM",
+      "64 GB"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000102",
+    "name": "BoltBook Go 14",
+    "brand": "Kelvora",
+    "category": "Laptops",
+    "price": 549,
+    "inStock": true,
+    "releaseDate": "2023-09-18",
+    "specs": [
+      "14\" FHD",
+      "8 GB RAM",
+      "256 GB SSD"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000103",
+    "name": "Orbit X5",
+    "brand": "Zentrio",
+    "category": "Smartphones",
+    "price": 299.99,
+    "inStock": true,
+    "releaseDate": "2024-02-05",
+    "specs": [
+      "6.5\" AMOLED",
+      "6 GB RAM",
+      "128 GB"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000104",
+    "name": "EchoBeat Lite",
+    "brand": "Sonivo",
+    "category": "Headphones",
+    "price": 39.9,
+    "inStock": true,
+    "releaseDate": "2022-11-20",
+    "specs": [
+      "Bluetooth 5.1",
+      "20 h battery"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000105",
+    "name": "ViewPro 24Q",
+    "brand": "Pixelon",
+    "category": "Monitors",
+    "price": 189,
+    "inStock": false,
+    "releaseDate": "2021-08-30",
+    "specs": [
+      "24\" QHD",
+      "75 Hz",
+      "IPS"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000106",
+    "name": "ClickPad Slim",
+    "brand": "Tarkon",
+    "category": "Accessories",
+    "price": 24.5,
+    "inStock": true,
+    "releaseDate": "2023-01-12",
+    "specs": [
+      "Wireless",
+      "Rechargeable",
+      "Silent keys"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000107",
+    "name": "Nova S2",
+    "brand": "Lumeria",
+    "category": "Smartphones",
+    "price": 449,
+    "inStock": false,
+    "releaseDate": "2024-06-14",
+    "specs": [
+      "6.7\" OLED",
+      "8 GB RAM",
+      "256 GB",
+      "64 MP camera"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000108",
+    "name": "PowerCore 20K",
+    "brand": "Voltrix",
+    "category": "Accessories",
+    "price": 34.99,
+    "inStock": true,
+    "releaseDate": "2022-07-07",
+    "specs": [
+      "20000 mAh",
+      "USB-C PD 30W",
+      "2 ports"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000109",
+    "name": "StudioBuds Z",
+    "brand": "Auralis",
+    "category": "Headphones",
+    "price": 89,
+    "inStock": true,
+    "releaseDate": "2024-03-22",
+    "specs": [
+      "Active noise cancelling",
+      "28 h battery",
+      "Bluetooth 5.3"
+    ]
+  },
+  {
+    "id": "b2e4d6f8-0000-4000-8000-000000000110",
+    "name": "SlateTab 10 Pro",
+    "brand": "Brevon",
+    "category": "Tablets",
+    "price": 259,
+    "inStock": true,
+    "releaseDate": "2023-12-01",
+    "specs": [
+      "10.4\" 2K",
+      "6 GB RAM",
+      "128 GB",
+      "Stylus support"
+    ]
+  }
 ]
