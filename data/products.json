@@ -7,7 +7,12 @@
     "price": 1199.99,
     "inStock": true,
     "releaseDate": "2024-01-31",
-    "specs": ["6.8\" AMOLED", "12 GB RAM", "256 GB", "200 MP camera"]
+    "specs": [
+      "6.8\" AMOLED",
+      "12 GB RAM",
+      "256 GB",
+      "200 MP camera"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000002",
@@ -17,7 +22,12 @@
     "price": 999,
     "inStock": true,
     "releaseDate": "2023-09-22",
-    "specs": ["6.1\" OLED", "A17 Pro", "128 GB", "Titanium frame"]
+    "specs": [
+      "6.1\" OLED",
+      "A17 Pro",
+      "128 GB",
+      "Titanium frame"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000003",
@@ -27,7 +37,12 @@
     "price": 1099,
     "inStock": true,
     "releaseDate": "2024-03-08",
-    "specs": ["13.6\" Liquid Retina", "Apple M3", "8 GB RAM", "256 GB SSD"]
+    "specs": [
+      "13.6\" Liquid Retina",
+      "Apple M3",
+      "8 GB RAM",
+      "256 GB SSD"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000004",
@@ -37,7 +52,12 @@
     "price": 1549.5,
     "inStock": false,
     "releaseDate": "2023-04-12",
-    "specs": ["14\" 2.8K OLED", "Intel Core i7-1355U", "16 GB RAM", "512 GB SSD"]
+    "specs": [
+      "14\" 2.8K OLED",
+      "Intel Core i7-1355U",
+      "16 GB RAM",
+      "512 GB SSD"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000005",
@@ -47,7 +67,11 @@
     "price": 349.99,
     "inStock": true,
     "releaseDate": "2022-05-20",
-    "specs": ["Active noise cancelling", "30 h battery", "Bluetooth 5.2"]
+    "specs": [
+      "Active noise cancelling",
+      "30 h battery",
+      "Bluetooth 5.2"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000006",
@@ -57,7 +81,11 @@
     "price": 249,
     "inStock": true,
     "releaseDate": "2022-09-23",
-    "specs": ["Active noise cancelling", "USB-C case", "H2 chip"]
+    "specs": [
+      "Active noise cancelling",
+      "USB-C case",
+      "H2 chip"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000007",
@@ -67,7 +95,12 @@
     "price": 599,
     "inStock": true,
     "releaseDate": "2024-05-15",
-    "specs": ["11\" Liquid Retina", "Apple M2", "128 GB", "Apple Pencil Pro support"]
+    "specs": [
+      "11\" Liquid Retina",
+      "Apple M2",
+      "128 GB",
+      "Apple Pencil Pro support"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000008",
@@ -77,7 +110,12 @@
     "price": 799.99,
     "inStock": false,
     "releaseDate": "2023-08-11",
-    "specs": ["11\" Dynamic AMOLED 2X", "Snapdragon 8 Gen 2", "8 GB RAM", "S Pen included"]
+    "specs": [
+      "11\" Dynamic AMOLED 2X",
+      "Snapdragon 8 Gen 2",
+      "8 GB RAM",
+      "S Pen included"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000009",
@@ -87,7 +125,11 @@
     "price": 579.99,
     "inStock": true,
     "releaseDate": "2022-03-01",
-    "specs": ["27\" 4K IPS Black", "USB-C hub 90W", "60 Hz"]
+    "specs": [
+      "27\" 4K IPS Black",
+      "USB-C hub 90W",
+      "60 Hz"
+    ]
   },
   {
     "id": "a1f3c2e4-1b11-4c01-9a01-000000000010",
@@ -97,6 +139,26 @@
     "price": 99.99,
     "inStock": true,
     "releaseDate": "2022-05-25",
-    "specs": ["Wireless mouse", "8000 DPI", "Quiet clicks", "USB-C charging"]
+    "specs": [
+      "Wireless mouse",
+      "8000 DPI",
+      "Quiet clicks",
+      "USB-C charging"
+    ]
+  },
+  {
+    "id": "97e0e61e-e736-46ff-b5e5-4732edbf7ab1",
+    "name": "iPhone 18 Pro Max",
+    "brand": "Apple",
+    "category": "Smartphones",
+    "price": 1299,
+    "inStock": true,
+    "releaseDate": "2026-09-18",
+    "specs": [
+      "6.9\" Super Retina XDR",
+      "Apple A20 Pro",
+      "12 GB RAM",
+      "256 GB"
+    ]
   }
 ]
