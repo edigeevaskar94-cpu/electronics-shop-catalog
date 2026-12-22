@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electronics Shop Catalog</title>
+  <link rel="stylesheet" href="/admin/style.css">
+</head>
+<body>
+  <h1>Electronics Shop Catalog</h1>
+
+  <section id="stats" class="stats"></section>
+
+  <section class="toolbar">
+    <input id="search" placeholder="Search by name or brand">
+    <select id="category"><option value="">All categories</option></select>
+    <select id="sort">
+      <option value="name">Sort: name</option>
+      <option value="brand">Sort: brand</option>
+      <option value="price">Sort: price</option>
+      <option value="releaseDate">Sort: release date</option>
+    </select>
+    <select id="order">
+      <option value="asc">Ascending</option>
+      <option value="desc">Descending</option>
+    </select>
+    <select id="limit">
+      <option value="5">5 per page</option>
+      <option value="10" selected>10 per page</option>
+      <option value="20">20 per page</option>
+    </select>
+  </section>
+
+  <p id="message" role="status"></p>
+  <p id="state"></p>
+
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th>Release</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="pager">
+    <button id="prev" type="button">Prev</button>
+    <span id="pageInfo"></span>
+    <button id="next" type="button">Next</button>
+  </div>
+
+  <section id="details" class="details" hidden></section>
+
+  <h2 id="formTitle">Add product</h2>
+  <form id="form">
+    <input id="name" placeholder="Name">
+    <input id="brand" placeholder="Brand">
+    <select id="formCategory"></select>
+    <input id="price" type="number" step="0.01" placeholder="Price">
+    <label><input id="inStock" type="checkbox" checked> In stock</label>
+    <input id="releaseDate" type="date">
+    <input id="specs" placeholder="Specs, comma separated">
+    <button type="submit" id="saveBtn">Save</button>
+    <button type="button" id="cancelBtn" hidden>Cancel</button>
+  </form>
+
+  <script src="/admin/app.js"></script>
+</body>
+</html>

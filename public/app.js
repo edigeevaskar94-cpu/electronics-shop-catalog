@@ -16,7 +16,6 @@ function clearError(el) {
   el.textContent = '';
 }
 
-// Карточка строится через textContent (не innerHTML), чтобы ввод пользователя не внедрял HTML
 function createCard(product, isNew = false) {
   const card = document.createElement('article');
   card.className = 'card' + (isNew ? ' new' : '');
@@ -80,7 +79,7 @@ async function loadProducts() {
     const res = await fetch(url);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Could not load products');
-    listEl.replaceChildren(...data.map((p) => createCard(p)));
+    listEl.replaceChildren(...data.data.map((p) => createCard(p)));
     showEmptyIfNeeded();
     updateCount();
   } catch (err) {
