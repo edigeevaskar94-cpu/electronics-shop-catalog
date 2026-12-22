@@ -1,15 +1,7 @@
-import http from 'node:http';
-import { logRequest } from './modules/logger.js';
-import { handleRequest } from './modules/router.js';
+import app from './app.js';
 
 const PORT = process.env.PORT || 3000;
 
-const server = http.createServer((req, res) => {
-  // Logger attaches a "finish" listener, so it must be called before handling
-  logRequest(req, res);
-  handleRequest(req, res);
-});
+process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
 
-server.listen(PORT, () => {
-   console.log(`Server running at http://localhost:${PORT}`);
-});
+app.listen(PORT, () => console.log(`Server: http://localhost:${PORT}`));

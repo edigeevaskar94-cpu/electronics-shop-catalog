@@ -1,133 +1,235 @@
 const API = '/api/products';
+const CATEGORIES = ['Smartphones', 'Laptops', 'Headphones', 'Tablets', 'Monitors', 'Accessories'];
+const $ = (id) => document.getElementById(id);
 
-const listEl = document.getElementById('products');
-const countEl = document.getElementById('count');
-const filterEl = document.getElementById('filter');
-const formEl = document.getElementById('product-form');
-const formErrorEl = document.getElementById('form-error');
-const listErrorEl = document.getElementById('list-error');
+let page = 1;
+let editingId = null;
+let searchTimer;
 
-function showError(el, message) {
-  el.textContent = message;
-  el.hidden = false;
-}
-function clearError(el) {
-  el.hidden = true;
-  el.textContent = '';
-}
+const json = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
 
-// Карточка строится через textContent (не innerHTML), чтобы ввод пользователя не внедрял HTML
-function createCard(product, isNew = false) {
-  const card = document.createElement('article');
-  card.className = 'card' + (isNew ? ' new' : '');
-
-  const title = document.createElement('h3');
-  title.textContent = product.name;
-
-  const brand = document.createElement('div');
-  brand.className = 'brand';
-  brand.textContent = product.brand;
-
-  const badge = document.createElement('span');
-  badge.className = 'badge';
-  badge.textContent = product.category;
-
-  const price = document.createElement('div');
-  price.className = 'price';
-  price.textContent = `$${Number(product.price).toFixed(2)}`;
-
-  const stock = document.createElement('div');
-  stock.className = product.inStock ? 'stock-yes' : 'stock-no';
-  stock.textContent = product.inStock ? 'In stock' : 'Out of stock';
-
-  const date = document.createElement('div');
-  date.className = 'brand';
-  date.textContent = `Released ${product.releaseDate}`;
-
-  card.append(title, brand, badge, price, stock, date);
-
-  if (Array.isArray(product.specs) && product.specs.length > 0) {
-    const specs = document.createElement('ul');
-    specs.className = 'specs';
-    for (const spec of product.specs) {
-      const li = document.createElement('li');
-      li.textContent = spec;
-      specs.append(li);
-    }
-    card.append(specs);
+async function api(url, options) {
+  const res = await fetch(url, options);
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) {
+    const text = data.details ? data.details.map((d) => d.message).join('; ') : data.message;
+    throw new Error(text || data.error);
   }
-  return card;
+  return data;
 }
 
-function updateCount() {
-  const n = listEl.querySelectorAll('.card').length;
-  countEl.textContent = `${n} ${n === 1 ? 'product' : 'products'} shown`;
+function showMessage(text, type = '') {
+  $('message').textContent = text;
+  $('message').className = type;
 }
 
-function showEmptyIfNeeded() {
-  if (listEl.querySelector('.card')) return;
-  const p = document.createElement('p');
-  p.className = 'empty';
-  p.textContent = 'No products found in this category.';
-  listEl.append(p);
+function button(label, handler) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.addEventListener('click', handler);
+  return b;
 }
 
-async function loadProducts() {
-  clearError(listErrorEl);
-  const category = filterEl.value;
-  const url = category ? `${API}?category=${encodeURIComponent(category)}` : API;
+function fillCategories() {
+  for (const c of CATEGORIES) {
+    for (const id of ['category', 'formCategory']) {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      $(id).appendChild(opt);
+    }
+  }
+}
+
+async function load() {
+  const params = new URLSearchParams({
+    page,
+    limit: $('limit').value,
+    sort: $('sort').value,
+    order: $('order').value,
+  });
+  if ($('search').value.trim()) params.set('search', $('search').value.trim());
+  if ($('category').value) params.set('category', $('category').value);
+
+  $('state').textContent = 'Loading...';
   try {
-    const res = await fetch(url);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Could not load products');
-    listEl.replaceChildren(...data.map((p) => createCard(p)));
-    showEmptyIfNeeded();
-    updateCount();
+    const { data, pagination } = await api(`${API}?${params}`);
+    if (data.length === 0 && page > 1 && pagination.totalPages > 0) {
+      page = pagination.totalPages;
+      return load();
+    }
+    renderRows(data);
+    $('pageInfo').textContent = `Page ${pagination.page} of ${Math.max(pagination.totalPages, 1)} (${pagination.totalItems} items)`;
+    $('prev').disabled = pagination.page <= 1;
+    $('next').disabled = pagination.page >= pagination.totalPages;
+    $('state').textContent = data.length ? '' : 'No products found';
   } catch (err) {
-    showError(listErrorEl, err.message);
+    renderRows([]);
+    $('state').textContent = '';
+    showMessage(`Error: ${err.message}`, 'error');
+  }
+  loadStats();
+}
+
+function renderRows(items) {
+  const tbody = $('rows');
+  tbody.replaceChildren();
+  for (const p of items) {
+    const tr = document.createElement('tr');
+    const cells = [p.name, p.brand, p.category, `$${p.price.toFixed(2)}`, p.inStock ? 'In stock' : 'Out of stock', p.releaseDate];
+    for (const text of cells) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.appendChild(td);
+    }
+    const actions = document.createElement('td');
+    actions.append(
+      button('View', () => showDetails(p.id)),
+      button('Edit', () => startEdit(p)),
+      button(p.inStock ? 'Mark out' : 'Mark in', () => toggleStock(p)),
+      button('Delete', () => removeProduct(p))
+    );
+    tr.appendChild(actions);
+    tbody.appendChild(tr);
   }
 }
 
-formEl.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  clearError(formErrorEl);
-
-  const f = new FormData(formEl);
-  const priceRaw = f.get('price');
-  const body = {
-    name: f.get('name'),
-    brand: f.get('brand'),
-    category: f.get('category'),
-    // Пустое поле должно остаться невалидным, поэтому null, а не 0
-    price: priceRaw === '' ? null : Number(priceRaw),
-    inStock: formEl.elements.inStock.checked,
-    releaseDate: f.get('releaseDate'),
-    specs: f.get('specs').split(',').map((s) => s.trim()).filter(Boolean)
-  };
-
+async function loadStats() {
   try {
-    const res = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      showError(formErrorEl, data.error || 'Request failed');
-      return;
-    }
-
-    formEl.reset();
-    // Добавляем карточку, только если она подходит под активный фильтр
-    if (!filterEl.value || filterEl.value === data.category) {
-      listEl.querySelector('.empty')?.remove();
-      listEl.prepend(createCard(data, true));
-      updateCount();
+    const s = await api(`${API}/stats`);
+    const box = $('stats');
+    box.replaceChildren();
+    const items = [
+      ['Total', s.total],
+      ['In stock', s.inStock],
+      ['Out of stock', s.outOfStock],
+      ['Average price', `$${s.averagePrice}`],
+      ...Object.entries(s.byCategory),
+    ];
+    for (const [label, value] of items) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const strong = document.createElement('strong');
+      strong.textContent = value;
+      const span = document.createElement('span');
+      span.textContent = label;
+      card.append(strong, span);
+      box.appendChild(card);
     }
   } catch {
-    showError(formErrorEl, 'Cannot reach the server');
+    $('stats').textContent = 'Statistics unavailable';
+  }
+}
+
+async function showDetails(id) {
+  try {
+    const p = await api(`${API}/${id}`);
+    const box = $('details');
+    box.replaceChildren();
+    const title = document.createElement('h3');
+    title.textContent = p.name;
+    box.appendChild(title);
+    const rows = [
+      ['ID', p.id], ['Brand', p.brand], ['Category', p.category], ['Price', `$${p.price}`],
+      ['In stock', p.inStock ? 'Yes' : 'No'], ['Release date', p.releaseDate], ['Specs', p.specs.join(', ')],
+    ];
+    for (const [label, value] of rows) {
+      const line = document.createElement('p');
+      line.textContent = `${label}: ${value}`;
+      box.appendChild(line);
+    }
+    box.appendChild(button('Close', () => (box.hidden = true)));
+    box.hidden = false;
+  } catch (err) {
+    showMessage(`Error: ${err.message}`, 'error');
+  }
+}
+
+function startEdit(p) {
+  editingId = p.id;
+  $('formTitle').textContent = 'Edit product';
+  $('name').value = p.name;
+  $('brand').value = p.brand;
+  $('formCategory').value = p.category;
+  $('price').value = p.price;
+  $('inStock').checked = p.inStock;
+  $('releaseDate').value = p.releaseDate;
+  $('specs').value = p.specs.join(', ');
+  $('cancelBtn').hidden = false;
+  $('form').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetForm() {
+  editingId = null;
+  $('form').reset();
+  $('formTitle').textContent = 'Add product';
+  $('cancelBtn').hidden = true;
+}
+
+async function toggleStock(p) {
+  try {
+    await api(`${API}/${p.id}`, json('PATCH', { inStock: !p.inStock }));
+    showMessage('Stock status updated', 'success');
+    load();
+  } catch (err) {
+    showMessage(`Error: ${err.message}`, 'error');
+  }
+}
+
+async function removeProduct(p) {
+  if (!confirm(`Delete "${p.name}"?`)) return;
+  try {
+    await api(`${API}/${p.id}`, { method: 'DELETE' });
+    showMessage('Product deleted', 'success');
+    load();
+  } catch (err) {
+    showMessage(`Error: ${err.message}`, 'error');
+  }
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    name: $('name').value,
+    brand: $('brand').value,
+    category: $('formCategory').value,
+    price: Number($('price').value),
+    inStock: $('inStock').checked,
+    releaseDate: $('releaseDate').value,
+    specs: $('specs').value.split(',').map((s) => s.trim()).filter(Boolean),
+  };
+  try {
+    if (editingId) {
+      await api(`${API}/${editingId}`, json('PUT', body));
+      showMessage('Product updated', 'success');
+    } else {
+      await api(API, json('POST', body));
+      showMessage('Product created', 'success');
+    }
+    resetForm();
+    load();
+  } catch (err) {
+    showMessage(`Error: ${err.message}`, 'error');
   }
 });
 
-filterEl.addEventListener('change', loadProducts);
-loadProducts();
+$('cancelBtn').addEventListener('click', resetForm);
+$('prev').addEventListener('click', () => { page--; load(); });
+$('next').addEventListener('click', () => { page++; load(); });
+
+for (const id of ['category', 'sort', 'order', 'limit']) {
+  $(id).addEventListener('change', () => { page = 1; load(); });
+}
+$('search').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { page = 1; load(); }, 300);
+});
+
+fillCategories();
+load();
