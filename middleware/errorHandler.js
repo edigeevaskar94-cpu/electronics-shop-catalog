@@ -15,8 +15,18 @@ export function errorHandler(err, req, res, next) {
   } else if (err.type === 'entity.parse.failed') {
     status = 400; // битый JSON от клиента
     message = 'Request body contains invalid JSON';
+  } else if (err.code === '23505') {
+    // нарушено UNIQUE (например, такой name + brand уже есть)
+    status = 409;
+    message = 'A product with the same name and brand already exists';
+  } else if (err.code === '23503') {
+    // нарушен FOREIGN KEY (категории с таким categoryId нет)
+    status = 400;
+    message = 'Validation failed';
+    details = [{ field: 'categoryId', message: 'Selected category does not exist' }];
   } else {
-    console.error(`[${req.id}] Unexpected error:`, err); // детали только в терминал
+    // неожиданная ошибка (в том числе база недоступна): подробности только в терминал
+    console.error(`[${req.id}] Unexpected error:`, err);
   }
 
   const body = details

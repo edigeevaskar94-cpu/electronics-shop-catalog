@@ -1,32 +1,12 @@
-import { randomUUID } from 'node:crypto';
 import * as repo from '../repositories/products.repository.js';
+import * as categoriesRepo from '../repositories/categories.repository.js';
 import { HttpError } from '../utils/httpError.js';
 
 const notFound = (id) => new HttpError(404, `Product with ID ${id} does not exist`);
 
-// бизнес-правило (409): нельзя иметь два товара с одинаковыми name + brand
-async function assertUnique(product, ignoreId) {
-  const items = await repo.findAll();
-  const duplicate = items.some(
-    (p) =>
-      p.id !== ignoreId &&
-      p.name.toLowerCase() === product.name.toLowerCase() &&
-      p.brand.toLowerCase() === product.brand.toLowerCase()
-  );
-  if (duplicate) {
-    throw new HttpError(409, `Product "${product.name}" by ${product.brand} already exists`);
-  }
-}
-
 export async function getProducts({ category, search, sort, order, page, limit }) {
-  let items = await repo.findAll();
-
-  if (category) items = items.filter((p) => p.category === category);
-  if (search) {
-    items = items.filter(
-      (p) => p.name.toLowerCase().includes(search) || p.brand.toLowerCase().includes(search)
-    );
-  }
+  // фильтр и поиск выполняет PostgreSQL (WHERE)
+  const items = await repo.findAll({ category, search });
 
   const compare = (a, b) =>
     typeof a[sort] === 'string' ? a[sort].localeCompare(b[sort]) : a[sort] - b[sort];
@@ -45,24 +25,21 @@ export async function getProduct(id) {
   return product;
 }
 
-export async function createProduct(data) {
-  const product = { id: randomUUID(), specs: [], ...data };
-  await assertUnique(product);
-  return repo.insert(product);
+export function createProduct(data) {
+  return repo.insert({ specs: [], ...data });
 }
 
 export async function replaceProduct(id, data) {
-  await getProduct(id); // 404, если записи нет
-  const product = { id, specs: [], ...data };
-  await assertUnique(product, id);
-  return repo.update(id, product);
+  const product = await repo.update(id, { specs: [], ...data });
+  if (!product) throw notFound(id);
+  return product;
 }
 
 export async function patchProduct(id, data) {
   const existing = await getProduct(id);
-  const product = { ...existing, ...data, id }; // id изменить нельзя
-  await assertUnique(product, id);
-  return repo.update(id, product);
+  const product = await repo.update(id, { ...existing, ...data });
+  if (!product) throw notFound(id);
+  return product;
 }
 
 export async function deleteProduct(id) {
@@ -80,4 +57,8 @@ export async function getStats() {
   const byCategory = {};
   for (const p of items) byCategory[p.category] = (byCategory[p.category] ?? 0) + 1;
   return { total, inStock, outOfStock: total - inStock, averagePrice, byCategory };
+}
+
+export function getCategories() {
+  return categoriesRepo.findAll();
 }

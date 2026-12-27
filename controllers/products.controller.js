@@ -9,7 +9,7 @@ export async function stats(req, res) {
 }
 
 export async function getOne(req, res) {
-  res.json(await service.getProduct(req.params.id));
+  res.json(await service.getProduct(Number(req.params.id)));
 }
 
 export async function create(req, res) {
@@ -17,14 +17,14 @@ export async function create(req, res) {
 }
 
 export async function replace(req, res) {
-  res.json(await service.replaceProduct(req.params.id, req.body));
+  res.json(await service.replaceProduct(Number(req.params.id), req.body));
 }
 
 export async function update(req, res) {
-  res.json(await service.patchProduct(req.params.id, req.body));
+  res.json(await service.patchProduct(Number(req.params.id), req.body));
 }
 
 export async function remove(req, res) {
-  await service.deleteProduct(req.params.id);
+  await service.deleteProduct(Number(req.params.id));
   res.status(204).end();
 }

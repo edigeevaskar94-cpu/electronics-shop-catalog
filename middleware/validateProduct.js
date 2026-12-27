@@ -1,5 +1,4 @@
 import { HttpError } from '../utils/httpError.js';
-import { CATEGORIES } from '../utils/constants.js';
 
 const isText = (v, max) => typeof v === 'string' && v.trim() !== '' && v.trim().length <= max;
 
@@ -12,7 +11,10 @@ function isRealDate(v) {
 const rules = {
   name: (v) => (isText(v, 100) ? null : 'Name is required and must be a non-empty string (max 100 characters)'),
   brand: (v) => (isText(v, 50) ? null : 'Brand is required and must be a non-empty string (max 50 characters)'),
-  category: (v) => (CATEGORIES.includes(v) ? null : `Category must be one of: ${CATEGORIES.join(', ')}`),
+    categoryId: (v) =>
+    Number.isInteger(v) && v >= 1 && v <= 2147483647
+      ? null
+      : 'categoryId is required and must be a positive integer',
   price: (v) =>
     typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1_000_000
       ? null
@@ -29,7 +31,7 @@ const rules = {
       : 'Specs must be an array of up to 10 non-empty strings',
 };
 
-const REQUIRED = ['name', 'brand', 'category', 'price', 'inStock', 'releaseDate'];
+const REQUIRED = ['name', 'brand', 'categoryId', 'price', 'inStock', 'releaseDate'];
 
 function validate({ partial }) {
   return (req, res, next) => {

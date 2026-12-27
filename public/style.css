@@ -236,3 +236,4 @@ button:hover {
   padding: 1.5rem 0;
   color: var(--muted);
 }
+.external { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }

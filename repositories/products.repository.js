@@ -1,78 +1,71 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { pool } from '../config/db.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const DATA_FILE = path.join(DATA_DIR, 'products.json');
+// Общая часть запроса. Алиасы возвращают те же имена полей, что были в JSON:
+// numeric превращаем в число, дату в строку YYYY-MM-DD
+const SELECT_PRODUCT = `
+  SELECT p.id,
+         p.name,
+         p.brand,
+         p.category_id AS "categoryId",
+         c.name AS category,
+         p.price::float8 AS price,
+         p.in_stock AS "inStock",
+         to_char(p.release_date, 'YYYY-MM-DD') AS "releaseDate",
+         p.specs
+  FROM products p
+  JOIN categories c ON c.id = p.category_id`;
 
-async function readAll() {
-  let raw;
-  try {
-    raw = await readFile(DATA_FILE, 'utf-8');
-  } catch (err) {
-    if (err.code === 'ENOENT') {
-      await mkdir(DATA_DIR, { recursive: true });
-      await writeFile(DATA_FILE, '[]', 'utf-8');
-      return [];
-    }
-    throw err;
+// % и _ в поиске должны быть обычными символами, а не шаблоном
+const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');
+
+export async function findAll({ category, search } = {}) {
+  const where = [];
+  const params = [];
+
+  if (category) {
+    params.push(category);
+    where.push(`LOWER(c.name) = LOWER($${params.length})`);
   }
-  let data;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    throw new Error('Data file contains invalid JSON'); // станет ответом 500
+  if (search) {
+    params.push(`%${escapeLike(search)}%`);
+    where.push(`(p.name ILIKE $${params.length} OR p.brand ILIKE $${params.length})`);
   }
-  if (!Array.isArray(data)) throw new Error('Data file must contain an array');
-  return data;
-}
 
-async function writeAll(items) {
-  await writeFile(DATA_FILE, JSON.stringify(items, null, 2), 'utf-8');
-}
+  const sql = `${SELECT_PRODUCT}
+    ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+    ORDER BY p.id`;
 
-// очередь записи: операции чтение-изменение-запись выполняются строго по одной
-let queue = Promise.resolve();
-function enqueue(task) {
-  const run = queue.then(task);
-  queue = run.catch(() => {}); // упавшая запись не ломает следующие
-  return run;
+  const { rows } = await pool.query(sql, params);
+  return rows;
 }
-
-export const findAll = () => readAll();
 
 export async function findById(id) {
-  const items = await readAll();
-  return items.find((p) => p.id === id) ?? null;
+  const { rows } = await pool.query(`${SELECT_PRODUCT} WHERE p.id = $1`, [id]);
+  return rows[0] ?? null;
 }
 
-export function insert(product) {
-  return enqueue(async () => {
-    const items = await readAll();
-    items.push(product);
-    await writeAll(items);
-    return product;
-  });
+export async function insert(p) {
+  const { rows } = await pool.query(
+    `INSERT INTO products (name, brand, category_id, price, in_stock, release_date, specs)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING id`,
+    [p.name, p.brand, p.categoryId, p.price, p.inStock, p.releaseDate, p.specs]
+  );
+  return findById(rows[0].id);
 }
 
-export function update(id, product) {
-  return enqueue(async () => {
-    const items = await readAll();
-    const i = items.findIndex((p) => p.id === id);
-    if (i === -1) return null;
-    items[i] = product;
-    await writeAll(items);
-    return product;
-  });
+export async function update(id, p) {
+  const { rowCount } = await pool.query(
+    `UPDATE products
+     SET name = $2, brand = $3, category_id = $4, price = $5,
+         in_stock = $6, release_date = $7, specs = $8
+     WHERE id = $1`,
+    [id, p.name, p.brand, p.categoryId, p.price, p.inStock, p.releaseDate, p.specs]
+  );
+  return rowCount === 0 ? null : findById(id);
 }
 
-export function remove(id) {
-  return enqueue(async () => {
-    const items = await readAll();
-    const next = items.filter((p) => p.id !== id);
-    if (next.length === items.length) return false;
-    await writeAll(next);
-    return true;
-  });
-}
+export async function remove(id) {
+  const { rowCount } = await pool.query('DELETE FROM products WHERE id = $1', [id]);
+  return rowCount > 0;
+} 
