@@ -1,33 +1,34 @@
 import 'dotenv/config';
 import { HttpError } from '../utils/httpError.js';
 
-const BASE_CURRENCY = 'USD';
-
 export async function getRate(currency) {
-  const url = `${process.env.EXTERNAL_API_URL}/latest?base=${BASE_CURRENCY}&symbols=${encodeURIComponent(currency)}`;
+  if (currency === 'USD') {
+    return { base: 'USD', currency, rate: 1, date: new Date().toISOString().slice(0, 10) };
+  }
+  if (!['EUR', 'KZT'].includes(currency)) {
+    throw new HttpError(404, 'Unsupported currency');
+  }
 
-  let res;
+  // Accept the original Frankfurter /v1 setting as well as /v2.
+  const root = process.env.EXTERNAL_API_URL?.replace(/\/+$/, '').replace(/\/v[12]$/, '');
+  if (!root) throw new HttpError(502, 'Exchange rate service is not configured');
+
+  let response;
   try {
-    res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-  } catch (err) {
-    console.error('External API request failed:', err.message); // детали только в терминал
+    response = await fetch(`${root}/v2/rate/USD/${currency}`, {
+      signal: AbortSignal.timeout(8000)
+    });
+  } catch {
     throw new HttpError(502, 'External API is unavailable');
   }
-
-  if (res.status === 404 || res.status === 422) {
-    throw new HttpError(404, `No exchange rate found for "${currency}"`);
+  if ([404, 422].includes(response.status)) {
+    throw new HttpError(404, 'No exchange rate found');
   }
-  if (!res.ok) {
-    console.error('External API returned status', res.status);
-    throw new HttpError(502, 'External API returned an error');
+  if (!response.ok) throw new HttpError(502, 'External API returned an error');
+  const data = await response.json().catch(() => null);
+  if (data?.base !== 'USD' || data.quote !== currency ||
+      !Number.isFinite(data.rate) || data.rate <= 0 || !data.date) {
+    throw new HttpError(502, 'Invalid exchange rate response');
   }
-
-  const data = await res.json();
-  const rate = data.rates?.[currency];
-  if (rate === undefined) {
-    throw new HttpError(404, `No exchange rate found for "${currency}"`);
-  }
-
-  // из всего ответа берём только нужные поля
-  return { base: data.base, currency, rate, date: data.date };
+  return { base: data.base, currency, rate: data.rate, date: data.date };
 }

@@ -1,0 +1,49 @@
+.device {grid-area:icon;display:grid;place-items:center;width:46px;height:46px;background:#d0e7ff;color:#255794;border-radius:15px}
+.device::before {content:"";width:26px;height:26px;background:currentColor;mask:var(--icon) center/contain no-repeat}
+.device {background:#e3dbff;color:#684bb0;--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%207l9-5%209%205v10l-9%205-9-5z%20M3%207l9%205%209-5%20M12%2012v10%20M7.5%204.5l9%205%22%20stroke%3D%22black%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.7%22/%3E%3C/svg%3E")}
+.device[data-category="Smartphones"] {background:#c6f0e6;color:#087660;--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7%202h10q2%200%202%202v16q0%202-2%202H7q-2%200-2-2V4q0-2%202-2z%20M10%205h4%20M11%2019h2%22%20stroke%3D%22black%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.7%22/%3E%3C/svg%3E")}
+.device[data-category="Headphones"] {background:#fee3cf;color:#a14a17;--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2016v-4a9%209%200%200%201%2018%200v4%20M3%2014h3q2%200%202%202v3q0%202-2%202H5q-2%200-2-2z%20M21%2014h-3q-2%200-2%202v3q0%202%202%202h1q2%200%202-2z%22%20stroke%3D%22black%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.7%22/%3E%3C/svg%3E")}
+.device[data-category="Tablets"] {background:#fae1f2;color:#913e76;--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M5%202h14q1%200%201%201v18q0%201-1%201H5q-1%200-1-1V3q0-1%201-1z%20M11%2019h2%22%20stroke%3D%22black%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.7%22/%3E%3C/svg%3E")}
+.device[data-category="Monitors"] {background:#dce6ff;color:#3454ab;--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M2%204h20v13H2z%20M12%2017v4%20M8%2021h8%22%20stroke%3D%22black%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.7%22/%3E%3C/svg%3E")}
+.device[data-category="Laptops"] {background:#c7eafb;color:#185d81;--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M4%2016V5h16v11%20M1%2016h22l-2%203H3z%22%20stroke%3D%22black%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.7%22/%3E%3C/svg%3E")}
+
+html:has(#details[open]) {overflow:hidden}
+#details {
+  width:min(490px,94vw);
+  max-width:94vw;
+  max-height:90dvh;
+  margin:auto;
+  padding:0;
+  border:1px solid #ffffffed;
+  border-radius:26px;
+  color:#152c42;
+  background:linear-gradient(130deg,#e2f6f8f5,#f9fbfff7 52%,#eef0fffa);
+  box-shadow:0 30px 100px #08183242;
+  overflow-wrap:anywhere;
+}
+#details::backdrop {background:rgba(17,36,57,.38);backdrop-filter:blur(7px)}
+.product-sheet {padding:clamp(18px,4vw,30px)}
+.sheet-top,.sheet-price,.sheet-price span,#details li {display:flex;align-items:center}
+.sheet-top {gap:14px}
+.sheet-heading {flex:1;min-width:0}
+.sheet-brand {font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#4a6177}
+#product-title {margin:3px 0 0;font-size:clamp(22px,4vw,28px);letter-spacing:-.035em;line-height:1.15}
+.sheet-close {position:relative;width:34px;height:34px;flex:none;border-radius:50%;background:#ffffffbc;border:1px solid #dbe3eb;padding:0;align-self:flex-start}
+.sheet-close::before,.sheet-close::after {content:"";position:absolute;top:15px;left:8px;width:16px;height:2px;transform:rotate(45deg);background:#31485d}
+.sheet-close::after {transform:rotate(-45deg)}
+.sheet-close:hover {background:#dce8f3}
+.sheet-close:focus:not(:focus-visible) {outline:none}
+.sheet-price {justify-content:space-between;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
+.sheet-price strong {font-size:clamp(26px,5vw,34px);letter-spacing:-.045em;line-height:1.2}
+.sheet-price span {border-radius:24px;color:#08604a;background:#d4f4e7;font-size:13px;font-weight:650;padding:6px 12px;gap:7px}
+.sheet-price span::before {content:"";background:currentColor;width:7px;height:7px;border-radius:50%}
+.sheet-price .unavailable {background:#ffe4df;color:#9a3327}
+#details dl {margin:0;border-block:1px solid #223e581f;padding:10px 0}
+#details dl div {display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:14px}
+#details dt {color:#52657a;flex:none}
+#details dd {margin:0;text-align:right;font-weight:600}
+#details h3 {margin:18px 0 10px;font-size:16px}
+#details ul {display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+#details li {gap:8px;border-radius:11px;border:1px solid #dae4ef;background:#ffffffbb;padding:8px 12px;font-size:14px;max-width:100%}
+#details li:not(.no-specs)::before {content:"";width:9px;height:5px;border-left:2px solid #147675;border-bottom:2px solid #147675;transform:translateY(-1px) rotate(-45deg);flex:none}
+@media(max-width:380px){.sheet-top {gap:9px}.sheet-top .device {width:36px;height:36px}}

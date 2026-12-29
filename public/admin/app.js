@@ -1,5 +1,4 @@
 const API = '/api/products';
-const CATEGORIES = ['Smartphones', 'Laptops', 'Headphones', 'Tablets', 'Monitors', 'Accessories'];
 const $ = (id) => document.getElementById(id);
 
 let page = 1;
@@ -36,14 +35,23 @@ function button(label, handler) {
   return b;
 }
 
-function fillCategories() {
-  for (const c of CATEGORIES) {
-    for (const id of ['category', 'formCategory']) {
-      const opt = document.createElement('option');
-      opt.value = c;
-      opt.textContent = c;
-      $(id).appendChild(opt);
+// Категории грузятся из БД: фильтр отправляет название, форма отправляет id
+async function fillCategories() {
+  try {
+    const categories = await api('/api/categories');
+    for (const c of categories) {
+      const filterOpt = document.createElement('option');
+      filterOpt.value = c.name;
+      filterOpt.textContent = c.name;
+      $('category').appendChild(filterOpt);
+
+      const formOpt = document.createElement('option');
+      formOpt.value = c.id;
+      formOpt.textContent = c.name;
+      $('formCategory').appendChild(formOpt);
     }
+  } catch (err) {
+    showMessage(`Could not load categories: ${err.message}`, 'error');
   }
 }
 
@@ -83,18 +91,44 @@ function renderRows(items) {
   for (const p of items) {
     const tr = document.createElement('tr');
     const cells = [p.name, p.brand, p.category, `$${p.price.toFixed(2)}`, p.inStock ? 'In stock' : 'Out of stock', p.releaseDate];
-    for (const text of cells) {
+    for (const [i, text] of cells.entries()) {
+      if (i === 1) continue;
       const td = document.createElement('td');
-      td.textContent = text;
+      td.className = ['name', 'brand', 'category', 'price', p.inStock ? 'stock-yes' : 'stock-no', 'release'][i];
+      if (i === 3) setPrice(td, p.price);
+      else if (i === 0) {
+        const device = document.createElement('div');
+        device.className = 'device';
+        device.dataset.category = p.category;
+        const info = document.createElement('div');
+        info.textContent = text;
+        const brand = document.createElement('small');
+        brand.textContent = p.brand;
+        info.append(brand);
+        const wrap = document.createElement('div');
+        wrap.append(device, info);
+        td.append(wrap);
+      } else if (i === 4) {
+        const badge = document.createElement('span');
+        badge.textContent = text;
+        td.append(badge);
+      } else td.textContent = text;
       tr.appendChild(td);
     }
     const actions = document.createElement('td');
+    actions.className = 'actions';
     actions.append(
       button('View', () => showDetails(p.id)),
       button('Edit', () => startEdit(p)),
       button(p.inStock ? 'Mark out' : 'Mark in', () => toggleStock(p)),
       button('Delete', () => removeProduct(p))
     );
+    [...actions.children].forEach((btn, index) => {
+      const label = [ 'View', 'Edit', p.inStock ? 'Mark out of stock' : 'Mark in stock', 'Delete' ][index];
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.replaceChildren(icon(['view', 'edit', p.inStock ? 'minus' : 'check', 'delete'][index]));
+    });
     tr.appendChild(actions);
     tbody.appendChild(tr);
   }
@@ -110,44 +144,22 @@ async function loadStats() {
       ['In stock', s.inStock],
       ['Out of stock', s.outOfStock],
       ['Average price', `$${s.averagePrice}`],
-      ...Object.entries(s.byCategory),
+
     ];
     for (const [label, value] of items) {
       const card = document.createElement('div');
       card.className = 'card';
       const strong = document.createElement('strong');
       strong.textContent = value;
+      if (label === 'Average price' && box.children.length === 3) setPrice(strong, s.averagePrice);
       const span = document.createElement('span');
       span.textContent = label;
-      card.append(strong, span);
+      card.append(span, strong, icon(['box','check','minus','price'][box.children.length]));
       box.appendChild(card);
     }
+    updateGroups(s);
   } catch {
     $('stats').textContent = 'Statistics unavailable';
-  }
-}
-
-async function showDetails(id) {
-  try {
-    const p = await api(`${API}/${id}`);
-    const box = $('details');
-    box.replaceChildren();
-    const title = document.createElement('h3');
-    title.textContent = p.name;
-    box.appendChild(title);
-    const rows = [
-      ['ID', p.id], ['Brand', p.brand], ['Category', p.category], ['Price', `$${p.price}`],
-      ['In stock', p.inStock ? 'Yes' : 'No'], ['Release date', p.releaseDate], ['Specs', p.specs.join(', ')],
-    ];
-    for (const [label, value] of rows) {
-      const line = document.createElement('p');
-      line.textContent = `${label}: ${value}`;
-      box.appendChild(line);
-    }
-    box.appendChild(button('Close', () => (box.hidden = true)));
-    box.hidden = false;
-  } catch (err) {
-    showMessage(`Error: ${err.message}`, 'error');
   }
 }
 
@@ -156,20 +168,21 @@ function startEdit(p) {
   $('formTitle').textContent = 'Edit product';
   $('name').value = p.name;
   $('brand').value = p.brand;
-  $('formCategory').value = p.category;
+  $('formCategory').value = p.categoryId;
   $('price').value = p.price;
   $('inStock').checked = p.inStock;
   $('releaseDate').value = p.releaseDate;
   $('specs').value = p.specs.join(', ');
   $('cancelBtn').hidden = false;
-  $('form').scrollIntoView({ behavior: 'smooth' });
+  $('editor').showModal();
 }
 
 function resetForm() {
   editingId = null;
   $('form').reset();
   $('formTitle').textContent = 'Add product';
-  $('cancelBtn').hidden = true;
+  $('editor').close();
+  $('formError').textContent = '';
 }
 
 async function toggleStock(p) {
@@ -198,7 +211,7 @@ $('form').addEventListener('submit', async (e) => {
   const body = {
     name: $('name').value,
     brand: $('brand').value,
-    category: $('formCategory').value,
+    categoryId: Number($('formCategory').value),
     price: Number($('price').value),
     inStock: $('inStock').checked,
     releaseDate: $('releaseDate').value,
@@ -215,11 +228,12 @@ $('form').addEventListener('submit', async (e) => {
     resetForm();
     load();
   } catch (err) {
-    showMessage(`Error: ${err.message}`, 'error');
+    $('formError').textContent = err.message;
   }
 });
 
 $('cancelBtn').addEventListener('click', resetForm);
+
 $('prev').addEventListener('click', () => { page--; load(); });
 $('next').addEventListener('click', () => { page++; load(); });
 
@@ -231,5 +245,52 @@ $('search').addEventListener('input', () => {
   searchTimer = setTimeout(() => { page = 1; load(); }, 300);
 });
 
-fillCategories();
-load();
+$('add').onclick = () => {
+  resetForm();
+  $('editor').showModal();
+};
+$('editor').addEventListener('cancel', resetForm);
+
+function updateGroups(stats = {}) {
+  const group = $('groups');
+  group.replaceChildren();
+  for (const option of $('category').options) {
+    const chip = button(option.value || 'All categories', () => {
+      $('category').value = option.value;
+      $('category').dispatchEvent(new Event('change'));
+      for (const child of group.children) child.setAttribute('aria-pressed', child === chip);
+    });
+    chip.setAttribute('aria-pressed', option.selected);
+    const count = option.value ? stats.byCategory?.[option.value] : stats.total;
+    if (Number.isInteger(count)) {
+      option.textContent = (option.value || 'All categories') + ' (' + count + ')';
+      const small = document.createElement('span');
+      small.textContent = count;
+      chip.append(small);
+    }
+    group.append(chip);
+  }
+}
+
+const paths = {
+  arrow:'M5 19L19 5M6 5H19V18', plus:'M12 4V20M4 12H20',
+  search:'M17 17L21 21M18 10.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0',
+  view:'M2 12Q12 -4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+  edit:'M4 16L17 3L21 7L8 20L3 21ZM14 6L18 10',
+  check:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M7 12l3 3 7-7',
+  minus:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M8 12H16',
+  delete:'M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17',
+  box:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5',
+  price:'M3 3H13L22 12L12 22L3 13ZM8 8h.1'
+};
+function icon(key) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', paths[key]);
+  svg.append(path);
+  return svg;
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.replaceWith(icon(el.dataset.icon)));
+fillCategories().then(() => { updateGroups(); load(); });

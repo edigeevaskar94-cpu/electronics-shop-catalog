@@ -3,28 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Electronics Shop Catalog</title>
+  <title>Product management</title>
   <link rel="stylesheet" href="/admin/style.css">
+  <link rel="stylesheet" href="/details.css">
 </head>
 <body>
-  <h1>Electronics Shop Catalog</h1>
-
-  <section id="stats" class="stats"></section>
-
+  <nav>
+    <div class="identity"><span class="mark" aria-hidden="true"></span>Electronics <small>Admin</small></div>
+    <a href="/">View catalog <i data-icon="arrow"></i></a>
+  </nav>
+  <main>
+  <header>
+    <h1>Inventory</h1>
+    <select id="currency" aria-label="Display currency"></select>
+    <button class="primary" id="add"><i data-icon="plus"></i>Add product</button>
+  </header>
+  <div id="rateResult" role="status"></div>
+  <section id="stats" class="stats" aria-label="Inventory summary"></section>
+  <section class="board">
+  <div id="groups" aria-label="Filter by category"></div>
   <section class="toolbar">
-    <input id="search" placeholder="Search by name or brand">
-    <select id="category"><option value="">All categories</option></select>
-    <select id="sort">
+    <label class="search"><i data-icon="search"></i><input type="search" aria-label="Search products" id="search" placeholder="Search by name or brand"></label>
+    <select id="category" aria-label="Category"><option value="">All categories</option></select>
+    <select id="sort" aria-label="sort">
       <option value="name">Sort: name</option>
       <option value="brand">Sort: brand</option>
       <option value="price">Sort: price</option>
       <option value="releaseDate">Sort: release date</option>
     </select>
-    <select id="order">
+    <select id="order" aria-label="order">
       <option value="asc">Ascending</option>
       <option value="desc">Descending</option>
     </select>
-    <select id="limit">
+    <select id="limit" aria-label="limit">
       <option value="5">5 per page</option>
       <option value="10" selected>10 per page</option>
       <option value="20">20 per page</option>
@@ -34,12 +45,12 @@
   <p id="message" role="status"></p>
   <p id="state"></p>
 
-  <table>
+  <div class="table-wrap"><table>
     <thead>
-      <tr><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th>Release</th><th>Actions</th></tr>
+      <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Released</th><th>Actions</th></tr>
     </thead>
     <tbody id="rows"></tbody>
-  </table>
+  </table></div>
 
   <div class="pager">
     <button id="prev" type="button">Prev</button>
@@ -47,21 +58,27 @@
     <button id="next" type="button">Next</button>
   </div>
 
-  <section id="details" class="details" hidden></section>
+  </section>
+  </main>
+  <dialog id="details" aria-labelledby="product-title"></dialog>
 
-  <h2 id="formTitle">Add product</h2>
-  <form id="form">
-    <input id="name" placeholder="Name">
-    <input id="brand" placeholder="Brand">
-    <select id="formCategory"></select>
-    <input id="price" type="number" step="0.01" placeholder="Price">
-    <label><input id="inStock" type="checkbox" checked> In stock</label>
-    <input id="releaseDate" type="date">
-    <input id="specs" placeholder="Specs, comma separated">
-    <button type="submit" id="saveBtn">Save</button>
-    <button type="button" id="cancelBtn" hidden>Cancel</button>
-  </form>
+  <dialog id="editor" aria-labelledby="formTitle">
+    <form id="form">
+      <h2 id="formTitle">Add product</h2>
+      <label class="wide">Product name<input id="name" required autofocus></label>
+      <label>Brand<input id="brand" required></label>
+      <label>Category<select id="formCategory" required><option value="">Select category</option></select></label>
+      <label>Price (USD)<input id="price" type="number" min="0" step="0.01" required></label>
+      <label>Release date<input id="releaseDate" type="date" required></label>
+      <label class="wide">Specifications<input id="specs" placeholder="Wireless, Rechargeable, Silent keys"><small>Separate features with commas.</small></label>
+      <label class="check"><input id="inStock" type="checkbox" checked> In stock</label>
+      <div id="formError" class="error wide" role="alert"></div>
+      <footer><button type="button" id="cancelBtn">Cancel</button><button class="primary" type="submit" id="saveBtn">Save product</button></footer>
+    </form>
+  </dialog>
 
+  <script src="/currency.js"></script>
   <script src="/admin/app.js"></script>
+  <script src="/details.js"></script>
 </body>
 </html>
